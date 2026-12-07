@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<h1>Mi perfil</h1>
+<div class="tarjeta tarjeta-estrecha">
+  <p><strong>{{ g.usuario['nombre'] }}</strong></p>
+  <p class="apagado">Usuario: {{ g.usuario['username'] }} · {{ g.usuario['cargo'] or 'Miembro' }}</p>
+  <h2>Cambiar contraseña</h2>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="password_actual">Contraseña actual</label>
+    <input id="password_actual" name="password_actual" type="password" required>
+    <label for="password_nueva">Nueva contraseña (mín. 8)</label>
+    <input id="password_nueva" name="password_nueva" type="password" required minlength="8">
+    <button type="submit" class="boton">Guardar</button>
+  </form>
+</div>
+{% endblock %}

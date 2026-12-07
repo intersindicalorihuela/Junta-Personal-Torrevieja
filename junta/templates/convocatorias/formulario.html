@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar' if convocatoria else 'Nueva' }} convocatoria{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if convocatoria else 'Nueva' }} convocatoria</h1>
+<div class="tarjeta tarjeta-estrecha">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="titulo">Título</label>
+    <input id="titulo" name="titulo" type="text" required
+           value="{{ convocatoria['titulo'] if convocatoria else '' }}"
+           placeholder="Convocatoria ordinaria de fecha ...">
+    <label for="tipo">Tipo</label>
+    <select id="tipo" name="tipo">
+      <option value="ordinaria" {% if convocatoria and convocatoria['tipo'] == 'ordinaria' %}selected{% endif %}>Ordinaria</option>
+      <option value="extraordinaria" {% if convocatoria and convocatoria['tipo'] == 'extraordinaria' %}selected{% endif %}>Extraordinaria</option>
+    </select>
+    <label for="fecha">Fecha</label>
+    <input id="fecha" name="fecha" type="date" required value="{{ convocatoria['fecha'] if convocatoria else '' }}">
+    <label for="hora">Hora</label>
+    <input id="hora" name="hora" type="time" value="{{ convocatoria['hora'] if convocatoria else '' }}">
+    <label for="lugar">Lugar</label>
+    <input id="lugar" name="lugar" type="text" value="{{ convocatoria['lugar'] if convocatoria else '' }}">
+    <label for="orden_dia">Orden del día (un punto por línea)</label>
+    <textarea id="orden_dia" name="orden_dia" rows="8">{{ convocatoria['orden_dia'] if convocatoria else '' }}</textarea>
+    <div class="acciones">
+      <button class="boton boton-secundario" type="submit" name="accion" value="borrador">Guardar borrador</button>
+      <button class="boton" type="submit" name="accion" value="publicar">Guardar y publicar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar' if miembro else 'Nuevo' }} miembro{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if miembro else 'Nuevo' }} miembro</h1>
+<div class="tarjeta tarjeta-estrecha">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="nombre">Nombre y apellidos</label>
+    <input id="nombre" name="nombre" type="text" required value="{{ miembro['nombre'] if miembro else '' }}">
+    <label for="email">Email (para avisos, opcional)</label>
+    <input id="email" name="email" type="email" value="{{ miembro['email'] if miembro else '' }}">
+    <label for="username">Usuario para entrar</label>
+    <input id="username" name="username" type="text" required value="{{ miembro['username'] if miembro else '' }}"
+           pattern="[a-z0-9._\-]{3,40}">
+    <label for="cargo">Cargo</label>
+    <input id="cargo" name="cargo" type="text" value="{{ miembro['cargo'] if miembro else '' }}"
+           placeholder="Presidente, Secretario, Vocal...">
+    <label for="rol">Rol</label>
+    <select id="rol" name="rol">
+      <option value="miembro" {% if miembro and miembro['rol'] == 'miembro' %}selected{% endif %}>Miembro</option>
+      <option value="admin" {% if miembro and miembro['rol'] == 'admin' %}selected{% endif %}>Administración (crea convocatorias y actas)</option>
+    </select>
+    {% if miembro %}
+      <label class="check">
+        <input type="checkbox" name="activo" {% if miembro['activo'] %}checked{% endif %}> Activo
+      </label>
+      <label for="password">Nueva contraseña (dejar vacío para no cambiar)</label>
+      <input id="password" name="password" type="password">
+    {% else %}
+      <label for="password">Contraseña (mín. 8)</label>
+      <input id="password" name="password" type="password" required minlength="8">
+    {% endif %}
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Junta de Personal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if g.usuario %}
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="marca" href="{{ url_for('index') }}">⚖️ Junta de Personal</a>
+    <div class="enlaces">
+      <a href="{{ url_for('convocatorias.lista') }}">Convocatorias</a>
+      <a href="{{ url_for('actas.lista') }}">Actas</a>
+      {% if g.usuario['rol'] == 'admin' %}
+        <a href="{{ url_for('miembros.lista') }}">Miembros</a>
+        <a href="{{ url_for('historico') }}">Histórico</a>
+      {% endif %}
+    </div>
+    <div class="usuario">
+      <span>{{ g.usuario['nombre'] }}{% if g.usuario['cargo'] %} · {{ g.usuario['cargo'] }}{% endif %}</span>
+      <a href="{{ url_for('miembros.perfil') }}">Mi perfil</a>
+      <a href="{{ url_for('auth.logout') }}">Salir</a>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="contenedor">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}
+      <div class="aviso aviso-{{ categoria }}">{{ texto }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">Plataforma de la Junta de Personal · 23 componentes</footer>
+</body>
+</html>

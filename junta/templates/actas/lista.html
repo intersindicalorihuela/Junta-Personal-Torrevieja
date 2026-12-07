@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Actas{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+  <h1>Actas</h1>
+  {% if g.usuario['rol'] == 'admin' %}
+    <a class="boton" href="{{ url_for('actas.nueva') }}">+ Nueva acta</a>
+  {% endif %}
+</div>
+<div class="tarjeta">
+  <table>
+    <thead>
+      <tr><th>Título</th><th>Sesión</th><th>Estado</th><th>Firmas</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for a in actas %}
+      <tr>
+        <td><a href="{{ url_for('actas.detalle', acta_id=a['id']) }}">{{ a['titulo'] }}</a></td>
+        <td class="nowrap">{{ a['fecha_sesion'] }}</td>
+        <td><span class="etiqueta etiqueta-{{ a['estado'] }}">{{ a['estado'].replace('_', ' ') }}</span></td>
+        <td>{{ a['n_firmas'] }} / {{ a['n_asistentes'] }}</td>
+        <td class="nowrap">
+          <a class="boton boton-mini" href="{{ url_for('actas.descargar_pdf', acta_id=a['id']) }}">PDF</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="apagado">No hay actas todavía.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

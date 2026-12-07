@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Miembros{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+  <h1>Miembros de la Junta ({{ miembros|length }})</h1>
+  <a class="boton" href="{{ url_for('miembros.nuevo') }}">+ Añadir miembro</a>
+</div>
+<div class="tarjeta">
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Usuario</th><th>Email</th><th>Cargo</th><th>Rol</th><th>Estado</th><th>Firmas</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for m in miembros %}
+      <tr>
+        <td>{{ m['nombre'] }}</td>
+        <td class="mono">{{ m['username'] }}</td>
+        <td>{{ m['email'] or '—' }}</td>
+        <td>{{ m['cargo'] or '—' }}</td>
+        <td>{{ 'Administración' if m['rol'] == 'admin' else 'Miembro' }}</td>
+        <td>{% if m['activo'] %}Activo{% else %}<span class="apagado">Inactivo</span>{% endif %}</td>
+        <td>{{ m['firmas_conv'] }} conv. · {{ m['firmas_actas'] }} actas</td>
+        <td class="nowrap">
+          <a class="boton boton-mini" href="{{ url_for('miembros.editar', miembro_id=m['id']) }}">Editar</a>
+          <form class="inline" method="post" action="{{ url_for('miembros.reset_password', miembro_id=m['id']) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="boton boton-mini boton-secundario" type="submit">Nueva clave</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

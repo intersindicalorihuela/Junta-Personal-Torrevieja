@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block titulo %}{{ acta['titulo'] }}{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+  <h1>{{ acta['titulo'] }}</h1>
+  <span class="etiqueta etiqueta-{{ acta['estado'] }}">{{ acta['estado'].replace('_', ' ') }}</span>
+</div>
+<div class="columnas">
+  <div class="tarjeta">
+    {% if convocatoria %}
+      <p><strong>Convocatoria:</strong>
+        <a href="{{ url_for('convocatorias.detalle', convocatoria_id=convocatoria['id']) }}">{{ convocatoria['titulo'] }}</a></p>
+    {% endif %}
+    <p><strong>Fecha de la sesión:</strong> {{ acta['fecha_sesion'] }}</p>
+    <p><strong>Redactada por:</strong> {{ acta['creador'] }}</p>
+    <h2>Texto del acta</h2>
+    <pre class="texto-pre">{{ acta['cuerpo'] }}</pre>
+    <p><a class="boton boton-secundario" href="{{ url_for('actas.descargar_pdf', acta_id=acta['id']) }}">Descargar PDF</a></p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Asistencia ({{ asistentes|selectattr('presente')|list|length }}/{{ asistentes|length }})</h2>
+    <table>
+      <thead><tr><th>Miembro</th><th>Asistencia</th></tr></thead>
+      <tbody>
+        {% for a in asistentes %}
+        <tr>
+          <td>{{ a['nombre'] }}{% if a['cargo'] %} <span class="apagado">· {{ a['cargo'] }}</span>{% endif %}</td>
+          <td>{% if a['presente'] %}<span class="ok">Presente</span>{% else %}<span class="apagado">Ausente</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if g.usuario['rol'] == 'admin' %}
+      <h2>Administración</h2>
+      <form method="post" action="{{ url_for('actas.cambiar_estado', acta_id=acta['id']) }}" class="fila">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <select name="estado">
+          <option value="en_firma" {% if acta['estado'] == 'en_firma' %}selected{% endif %}>En firma</option>
+          <option value="cerrada" {% if acta['estado'] == 'cerrada' %}selected{% endif %}>Cerrada</option>
+        </select>
+        <button class="boton boton-secundario" type="submit">Actualizar estado</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tarjeta">
+  <h2>Firmar el acta</h2>
+  {% if acta['estado'] != 'en_firma' %}
+    <p class="apagado">El acta está {{ acta['estado'].replace('_', ' ') }} y no admite nuevas firmas.</p>
+  {% elif mi_firma %}
+    <p class="ok">✅ Ya firmaste esta acta el {{ mi_firma['fecha_firma'] }}.</p>
+    <p class="apagado mono">Huella: {{ mi_firma['firma_hash'][:32] }}…</p>
+  {% else %}
+    <p>Firma conforme o en desacuerdo (con observaciones) el contenido del acta.</p>
+    <form method="post" action="{{ url_for('actas.firmar', acta_id=acta['id']) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="fila">
+        <label class="check"><input type="radio" name="conforme" value="1" checked> Firmo conforme</label>
+        <label class="check"><input type="radio" name="conforme" value="0"> Firmo en desacuerdo</label>
+      </div>
+      <label for="observaciones">Observaciones (obligatorias si firmas en desacuerdo)</label>
+      <textarea id="observaciones" name="observaciones" rows="3"></textarea>
+      <button class="boton" type="submit">✍️ Firmar acta</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="tarjeta">
+  <h2>Firmas registradas ({{ firmas|length }})</h2>
+  <table>
+    <thead><tr><th>#</th><th>Nombre</th><th>Fecha</th><th>Conformidad</th><th>Huella</th></tr></thead>
+    <tbody>
+      {% for f in firmas %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ f['nombre'] }}</td>
+        <td class="nowrap">{{ f['fecha_firma'] }}</td>
+        <td>{% if f['conforme'] %}Conforme{% else %}<strong>No conforme</strong>{% if f['observaciones'] %} — {{ f['observaciones'] }}{% endif %}{% endif %}</td>
+        <td class="mono apagado">{{ f['firma_hash'][:24] }}…</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="apagado">Nadie ha firmado todavía.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Histórico de actividad</h1>
+<div class="tarjeta">
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+    </thead>
+    <tbody>
+      {% for e in eventos %}
+      <tr>
+        <td class="nowrap">{{ e['fecha'] }}</td>
+        <td>{{ e['nombre'] or '—' }}</td>
+        <td><code>{{ e['accion'] }}</code></td>
+        <td>{{ e['detalle'] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="apagado">Sin actividad registrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>{{ mensaje }}</h1>
+  <p><a href="{{ url_for('index') }}">Volver al panel</a></p>
+</div>
+{% endblock %}

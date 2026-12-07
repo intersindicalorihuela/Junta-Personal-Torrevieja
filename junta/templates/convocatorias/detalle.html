@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}{{ convocatoria['titulo'] }}{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+  <h1>{{ convocatoria['titulo'] }}</h1>
+  <span class="etiqueta etiqueta-{{ convocatoria['estado'] }}">{{ convocatoria['estado'] }}</span>
+</div>
+<div class="columnas">
+  <div class="tarjeta">
+    <p><strong>Tipo:</strong> {{ convocatoria['tipo'].capitalize() }}</p>
+    <p><strong>Fecha:</strong> {{ convocatoria['fecha'] }} · {{ convocatoria['hora'] }}</p>
+    <p><strong>Lugar:</strong> {{ convocatoria['lugar'] or '—' }}</p>
+    <p><strong>Creada por:</strong> {{ convocatoria['creador'] }}</p>
+    <h2>Orden del día</h2>
+    <pre class="texto-pre">{{ convocatoria['orden_dia'] or 'Sin orden del día.' }}</pre>
+    <p><a class="boton boton-secundario" href="{{ url_for('convocatorias.descargar_pdf', convocatoria_id=convocatoria['id']) }}">Descargar PDF</a></p>
+  </div>
+  <div class="tarjeta">
+    <h2>Firma de la convocatoria</h2>
+    {% if not mi_firma and convocatoria['estado'] == 'publicada' %}
+      <p>Confirma que has recibido y leído esta convocatoria firmandola:</p>
+      <form method="post" action="{{ url_for('convocatorias.firmar', convocatoria_id=convocatoria['id']) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="boton" type="submit">✍️ Firmar convocatoria</button>
+      </form>
+    {% elif mi_firma %}
+      <p class="ok">✅ La firmaste el {{ mi_firma['fecha_firma'] }}.</p>
+      <p class="apagado mono">Huella: {{ mi_firma['firma_hash'][:32] }}…</p>
+    {% elif convocatoria['estado'] == 'borrador' %}
+      <p class="apagado">Esta convocatoria es un borrador y aún no puede firmarse.</p>
+    {% else %}
+      <p class="apagado">Sin firmas.</p>
+    {% endif %}
+
+    {% if g.usuario['rol'] == 'admin' %}
+      <h2>Administración</h2>
+      <form method="post" action="{{ url_for('convocatorias.cambiar_estado', convocatoria_id=convocatoria['id']) }}" class="fila">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <select name="estado">
+          <option value="publicada" {% if convocatoria['estado'] == 'publicada' %}selected{% endif %}>Publicada</option>
+          <option value="celebrada" {% if convocatoria['estado'] == 'celebrada' %}selected{% endif %}>Celebrada</option>
+        </select>
+        <button class="boton boton-secundario" type="submit">Actualizar estado</button>
+      </form>
+      <p><a class="boton" href="{{ url_for('actas.nueva', convocatoria_id=convocatoria['id']) }}">+ Crear acta de esta sesión</a></p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tarjeta">
+  <h2>Firmas registradas ({{ firmas|length }})</h2>
+  <table>
+    <thead><tr><th>#</th><th>Nombre</th><th>Fecha de firma</th><th>Huella</th></tr></thead>
+    <tbody>
+      {% for f in firmas %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ f['nombre'] }}</td>
+        <td>{{ f['fecha_firma'] }}</td>
+        <td class="mono apagado">{{ f['firma_hash'][:24] }}…</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="apagado">Nadie ha firmado todavía.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

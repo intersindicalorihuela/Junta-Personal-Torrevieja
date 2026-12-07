@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva acta{% endblock %}
+{% block contenido %}
+<h1>Nueva acta</h1>
+<div class="tarjeta tarjeta-estrecha">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if convocatoria %}
+      <p class="apagado">Acta de la sesión: <strong>{{ convocatoria['titulo'] }}</strong> ({{ convocatoria['fecha'] }})</p>
+      <input type="hidden" name="convocatoria_id" value="{{ convocatoria['id'] }}">
+    {% else %}
+      <label for="convocatoria_id">Convocatoria asociada</label>
+      <select id="convocatoria_id" name="convocatoria_id">
+        <option value="">— Sin convocatoria —</option>
+        {% for c in convocatorias %}
+          <option value="{{ c['id'] }}">{{ c['titulo'] }} ({{ c['fecha'] }})</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <label for="titulo">Título del acta</label>
+    <input id="titulo" name="titulo" type="text" required
+           placeholder="Acta de la sesión de ...">
+    <label for="fecha_sesion">Fecha de la sesión</label>
+    <input id="fecha_sesion" name="fecha_sesion" type="date" required
+           value="{{ convocatoria['fecha'] if convocatoria else '' }}">
+    <label for="cuerpo">Texto del acta (acuerdos, deliberaciones...)</label>
+    <textarea id="cuerpo" name="cuerpo" rows="14" required></textarea>
+
+    <h2>Asistencia a la sesión</h2>
+    <p class="apagado">Marca a los asistentes presentes. El resto quedará como ausentes.</p>
+    <div class="lista-check">
+      {% for m in miembros %}
+        <label class="check">
+          <input type="checkbox" name="presentes" value="{{ m['id'] }}"
+                 {% if m['cargo'] %}data-cargo="{{ m['cargo'] }}"{% endif %}>
+          {{ m['nombre'] }}{% if m['cargo'] %} <span class="apagado">· {{ m['cargo'] }}</span>{% endif %}
+        </label>
+      {% endfor %}
+    </div>
+    <div class="acciones">
+      <button class="boton" type="submit">Crear y enviar a firma</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

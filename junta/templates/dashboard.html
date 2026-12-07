@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Panel</h1>
+<div class="tarjetas">
+  <a class="tarjeta-mini" href="{{ url_for('convocatorias.lista') }}">
+    <span class="cifra">{{ contador.convocatorias }}</span>
+    <span>Convocatorias</span>
+  </a>
+  <a class="tarjeta-mini" href="{{ url_for('actas.lista') }}">
+    <span class="cifra">{{ contador.actas }}</span>
+    <span>Actas</span>
+  </a>
+  <a class="tarjeta-mini" href="{{ url_for('miembros.lista') }}">
+    <span class="cifra">{{ contador.miembros }}</span>
+    <span>Miembros activos</span>
+  </a>
+</div>
+
+{% if actas_pendientes %}
+<div class="tarjeta">
+  <h2>⚠️ Pendiente de tu firma</h2>
+  <ul class="lista">
+    {% for acta in actas_pendientes %}
+      <li>
+        <a href="{{ url_for('actas.detalle', acta_id=acta['id']) }}">{{ acta['titulo'] }}</a>
+        <span class="apagado">· sesión {{ acta['fecha_sesion'] }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="columnas">
+  <div class="tarjeta">
+    <h2>Próximas convocatorias</h2>
+    {% if g.usuario['rol'] == 'admin' %}
+      <p><a class="boton" href="{{ url_for('convocatorias.nueva') }}">+ Nueva convocatoria</a></p>
+    {% endif %}
+    {% if proximas %}
+      <ul class="lista">
+        {% for c in proximas %}
+          <li>
+            <a href="{{ url_for('convocatorias.detalle', convocatoria_id=c['id']) }}">{{ c['titulo'] }}</a>
+            <span class="apagado">· {{ c['fecha'] }} {{ c['hora'] }} · {{ c['n_firmas'] }} firmas</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="apagado">No hay convocatorias publicadas.</p>
+    {% endif %}
+  </div>
+  <div class="tarjeta">
+    <h2>Últimas actas</h2>
+    {% if g.usuario['rol'] == 'admin' %}
+      <p><a class="boton" href="{{ url_for('actas.nueva') }}">+ Nueva acta</a></p>
+    {% endif %}
+    {% if ultimas_actas %}
+      <ul class="lista">
+        {% for a in ultimas_actas %}
+          <li>
+            <a href="{{ url_for('actas.detalle', acta_id=a['id']) }}">{{ a['titulo'] }}</a>
+            <span class="apagado">· {{ a['estado'].replace('_', ' ') }} · {{ a['n_firmas'] }} firmas</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="apagado">Todavía no hay actas.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
