@@ -39,6 +39,10 @@ contraseña inicial `cambiar1234` (deberá cambiarla en «Mi perfil»).
 
 ### Producción (recomendado)
 
+Para publicarla y que accedan los 23 miembros, la vía más sencilla es
+[PythonAnywhere](DEPLOY_PYTHONANYWHERE.md) (plan gratuito, HTTPS incluido).
+Alternativa con servidor propio:
+
 ```bash
 pip install gunicorn
 export SECRET_KEY="una-clave-larga-y-aleatoria"
